@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#070d18">
+<title>PLAYER SYSTEM | Solo Leveling</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;500;600;700;800&display=swap');
+:root{--bg:#070d18;--panel:#0c1727;--panel2:#101f33;--cyan:#4de7ff;--blue:#278cff;--muted:#8197b2;--line:rgba(77,231,255,.2);--white:#eaf7ff;--red:#ff6683;--green:#6dffc0}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#173b60 0%,transparent 48%),linear-gradient(135deg,#060b14,#091525 55%,#050a12);color:var(--white);font-family:'Rajdhani',sans-serif}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.14;background-image:linear-gradient(rgba(77,231,255,.13) 1px,transparent 1px),linear-gradient(90deg,rgba(77,231,255,.13) 1px,transparent 1px);background-size:42px 42px;mask-image:linear-gradient(to bottom,black,transparent 85%)}
+.wrap{width:min(1180px,calc(100% - 34px));margin:auto;padding:38px 0 60px;position:relative}
+.topline{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line);padding-bottom:16px}
+.brand{font-family:Orbitron,sans-serif;font-size:12px;letter-spacing:3px;color:var(--cyan)}
+.status{font-size:13px;letter-spacing:2px;color:var(--green);display:flex;align-items:center;gap:8px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green)}
+.hero{text-align:center;padding:48px 12px 34px}
+.kicker{font-family:Orbitron,sans-serif;color:var(--cyan);font-size:11px;letter-spacing:5px}
+h1{font-family:Orbitron,sans-serif;font-size:clamp(27px,5vw,54px);line-height:1.2;margin:14px 0 10px;text-shadow:0 0 24px #278cff80}
+.subtitle{color:var(--muted);font-size:17px;letter-spacing:2px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:0 0 24px}
+.stat{background:linear-gradient(145deg,#10243a,#091321);border:1px solid var(--line);padding:19px 22px;position:relative;overflow:hidden}
+.stat:after{content:"";position:absolute;width:90px;height:90px;border:1px solid #4de7ff20;transform:rotate(45deg);right:-35px;top:-42px}
+.stat-label{font-size:12px;letter-spacing:2px;color:var(--muted)}
+.stat-value{font-family:Orbitron,sans-serif;font-size:29px;color:var(--cyan);margin-top:7px}
+.section{background:rgba(9,19,33,.88);border:1px solid var(--line);box-shadow:0 15px 55px #0005}
+.section-head{padding:20px 22px;display:flex;align-items:center;justify-content:space-between;gap:15px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.section-title{font-family:Orbitron,sans-serif;font-size:14px;letter-spacing:2px}
+.search{width:min(300px,100%);background:#07111e;border:1px solid #294b68;color:var(--white);padding:11px 14px;font:600 15px Rajdhani,sans-serif;outline:none}
+.search:focus{border-color:var(--cyan);box-shadow:0 0 12px #4de7ff25}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:850px}
+th{text-align:left;font-family:Orbitron,sans-serif;font-size:10px;letter-spacing:1px;color:var(--cyan);background:#102139;padding:15px 13px}
+td{padding:14px 13px;border-bottom:1px solid #1b3047;font-size:16px;font-weight:600}
+tbody tr{cursor:pointer;transition:.2s}
+tbody tr:hover{background:#12304a}
+.number{color:var(--cyan);font-family:Orbitron,sans-serif}
+.player{font-size:18px;color:#fff}
+.score{color:#b9dfff;text-align:center}
+.strength{color:var(--green)}
+.weakness{color:#ff9aaa}
+#playerList td:nth-child(3),#playerList td:nth-child(4),#playerList td:nth-child(5),#playerList td:nth-child(6){text-align:center}
+.loading{text-align:center!important;color:var(--muted);padding:30px!important}
+.footer{text-align:center;color:#5e7895;font-size:12px;letter-spacing:2px;margin-top:22px}
+.modal{display:none;position:fixed;inset:0;background:#020711dc;z-index:10;align-items:center;justify-content:center;padding:18px}
+.modal.show{display:flex}
+.modal-card{width:min(520px,100%);background:linear-gradient(145deg,#10243a,#07111e);border:1px solid var(--cyan);box-shadow:0 0 50px #168cff35;padding:26px;position:relative}
+.close{position:absolute;right:18px;top:14px;border:0;background:none;color:var(--cyan);font-size:27px;cursor:pointer}
+.modal-kicker{font:10px Orbitron,sans-serif;color:var(--cyan);letter-spacing:3px}
+#modalName{font:700 23px Orbitron,sans-serif;margin:12px 0 24px;overflow-wrap:anywhere}
+.detail{margin:17px 0}
+.detail-head{display:flex;justify-content:space-between;font-weight:700;letter-spacing:1px;margin-bottom:7px}
+.detail-head strong{color:var(--cyan)}
+.bar{height:8px;background:#1a2c40;overflow:hidden}
+.fill{height:100%;background:linear-gradient(90deg,#1678e8,var(--cyan));box-shadow:0 0 12px var(--cyan)}
+.traits{display:grid;grid-template-columns:1fr 1fr;gap:12px;border-top:1px solid var(--line);padding-top:20px;margin-top:24px}
+.traits small{display:block;color:var(--muted);font:10px Orbitron,sans-serif;letter-spacing:1px;margin-bottom:7px}
+.error{color:var(--red)!important}
+@media(max-width:600px){.wrap{width:calc(100% - 22px);padding-top:22px}.hero{padding:38px 4px 26px}.stats{gap:8px}.stat{padding:13px 11px}.stat-value{font-size:22px}.stat-label{font-size:10px}.section-head{padding:16px}.section-title{font-size:12px}.traits{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topline">
+    <div class="brand">SYSTEM INTERFACE</div>
+    <div class="status"><span class="dot"></span> SYSTEM ONLINE</div>
+  </div>
+  <header class="hero">
+    <div class="kicker">AWAKENING DATABASE</div>
+    <h1>PLAYER STATUS</h1>
+    <div class="subtitle">HUNTER INFORMATION NETWORK</div>
+  </header>
+  <div class="stats">
+    <div class="stat"><div class="stat-label">REGISTERED PLAYERS</div><div class="stat-value" id="total">--</div></div>
+    <div class="stat"><div class="stat-label">DATABASE STATUS</div><div class="stat-value" style="font-size:20px">LIVE DATA</div></div>
+    <div class="stat"><div class="stat-label">SYNC INTERVAL</div><div class="stat-value" style="font-size:20px">60 SEC</div></div>
+  </div>
+  <section class="section">
+    <div class="section-head">
+      <div class="section-title">▶ PLAYER DATABASE</div>
+      <input class="search" id="search" type="search" placeholder="Search player name or number...">
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>NO</th><th>PLAYER NAME</th><th>READING</th><th>SPEAKING</th><th>LISTENING</th><th>WRITING</th><th>STRENGTH</th><th>WEAKNESS</th></tr></thead>
+        <tbody id="playerList"><tr><td class="loading" colspan="8">CONNECTING TO SYSTEM DATABASE...</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+  <div class="footer">SOLO LEVELING INSPIRED INTERFACE · PLAYER DATA SYNCED FROM GOOGLE SHEETS</div>
+</div>
+<div class="modal" id="modal">
+  <div class="modal-card">
+    <button class="close" onclick="closeModal()" aria-label="Close">&times;</button>
+    <div class="modal-kicker">PLAYER ANALYSIS</div>
+    <div id="modalName">PLAYER</div>
+    <div id="details"></div>
+    <div class="traits">
+      <div><small>STRENGTH</small><div class="strength" id="detailStrength">-</div></div>
+      <div><small>WEAKNESS</small><div class="weakness" id="detailWeakness">-</div></div>
+    </div>
+  </div>
+</div>
+<script>
+const SHEET_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTiJEBO0UGlH9_RH8-GzwQ2qsNVDHbNtHRv7n5CT8ySudXDP8P-YRAM3JbqkNSLxVIjg7mTB_JPk5tu/pub?output=csv";
+let players = [];
+const list = document.getElementById("playerList");
+
+async function loadPlayers() {
+  list.innerHTML = `<tr><td colspan="8" class="loading">LOADING SYSTEM DATA...</td></tr>`;
+  try {
+    const response = await fetch(SHEET_URL + "&cache=" + Date.now(), {cache:"no-store"});
+    if (!response.ok) throw new Error("Gagal mengambil data spreadsheet");
+    const csv = await response.text();
+
+    function parseCSV(text) {
+      const rows=[]; let row=[]; let value=""; let quoted=false;
+      for(let i=0;i<text.length;i++){
+        const char=text[i];
+        if(char === '"'){
+          if(quoted && text[i+1] === '"'){value+='"';i++;}
+          else quoted=!quoted;
+        } else if(char === "," && !quoted){row.push(value.trim());value="";}
+        else if((char === "\n" || char === "\r") && !quoted){
+          if(char === "\r" && text[i+1] === "\n") i++;
+          row.push(value.trim());
+          if(row.some(cell=>cell!=="")) rows.push(row);
+          row=[];value="";
+        } else value+=char;
+      }
+      row.push(value.trim());
+      if(row.some(cell=>cell!=="")) rows.push(row);
+      return rows;
+    }
+
+    const rows=parseCSV(csv.replace(/^\uFEFF/,""));
+    if(rows.length<2) throw new Error("Data spreadsheet kosong atau format CSV tidak sesuai");
+    const headers=rows[0].map(h=>h.trim().toUpperCase().replace(/\s+/g,"_"));
+    const get=(row,...keys)=>{
+      const index=keys.map(key=>headers.indexOf(key)).find(index=>index!==-1);
+      return index===undefined ? "" : (row[index]||"").trim();
+    };
+    players=rows.slice(1).map((row,index)=>({
+      no:Number(get(row,"NO"))||index+1,
+      name:get(row,"NAME"),
+      reading:Number(get(row,"READING"))||0,
+      speaking:Number(get(row,"SPEAKING"))||0,
+      listening:Number(get(row,"LISTENING"))||0,
+      writing:Number(get(row,"WRITING"))||0,
+      strength:get(row,"STRENGTH","STRENGHT"),
+      weakness:get(row,"WEAKNESS")
+    })).filter(p=>p.name);
+    renderPlayers(players);
+  } catch(error) {
+    console.error("SYSTEM ERROR:",error);
+    list.innerHTML=`<tr><td colspan="8" class="loading error">SYSTEM ERROR: FAILED TO LOAD DATABASE<br><small>${error.message}</small><br><small>Pastikan Google Sheets sudah dipublikasikan sebagai CSV.</small></td></tr>`;
+    document.getElementById("total").textContent="!";
+  }
+}
+
+function renderPlayers(data){
+  list.innerHTML=data.map(p=>`
+    <tr onclick="showDetails(${p.no})">
+      <td class="number">${String(p.no).padStart(2,"0")}</td>
+      <td class="player">${escapeHTML(p.name)}</td>
+      <td class="score">${p.reading}</td><td class="score">${p.speaking}</td>
+      <td class="score">${p.listening}</td><td class="score">${p.writing}</td>
+      <td class="strength">${escapeHTML(p.strength)}</td><td class="weakness">${escapeHTML(p.weakness)}</td>
+    </tr>`).join("");
+  if(!data.length) list.innerHTML=`<tr><td colspan="8" class="loading">NO PLAYER FOUND</td></tr>`;
+  document.getElementById("total").textContent=data.length;
+}
+function escapeHTML(value){
+  return String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+}
+function showDetails(no){
+  const p=players.find(x=>x.no===no); if(!p)return;
+  document.getElementById("modalName").textContent="PLAYER "+p.name;
+  const skills=[["READING",p.reading],["SPEAKING",p.speaking],["LISTENING",p.listening],["WRITING",p.writing]];
+  document.getElementById("details").innerHTML=skills.map(([name,value])=>`
+    <div class="detail"><div class="detail-head"><span>${name}</span><strong>${value}%</strong></div>
+    <div class="bar"><div class="fill" style="width:${Math.min(100,Math.max(0,value))}%"></div></div></div>`).join("");
+  document.getElementById("detailStrength").textContent=p.strength||"-";
+  document.getElementById("detailWeakness").textContent=p.weakness||"-";
+  document.getElementById("modal").classList.add("show");
+}
+function closeModal(){document.getElementById("modal").classList.remove("show");}
+document.getElementById("search").addEventListener("input",e=>{
+  const value=e.target.value.toLowerCase();
+  renderPlayers(players.filter(p=>p.name.toLowerCase().includes(value)||String(p.no).includes(value)));
+});
+document.getElementById("modal").addEventListener("click",e=>{if(e.target.id==="modal")closeModal();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal();});
+loadPlayers();
+setInterval(loadPlayers,60000);
+</script>
+</body>
+</html>
